@@ -3,9 +3,11 @@ package org.example.dto.Services;
 import org.example.dto.Exception.InvalidCriteria;
 import org.example.dto.Repo.UserRepo;
 import org.example.dto.model.User;
+import org.example.dto.model.UserResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,9 +49,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> getallUser() {
+    public List<UserResponse> getallUser() {
+
+        List<UserResponse> userResponses = new ArrayList<>();
         List<User> allUser= userRepo.findAll();
-        return allUser;
+
+        for (User user :allUser){
+            UserResponse response = new UserResponse();
+            response.setName(user.getName());
+            response.setCity(user.getCity());
+            response.setAge(user.getAge());
+            response.setEmail(user.getEmail());
+
+            userResponses.add(response);
+        }
+
+        return userResponses;
     }
 
     @Override

@@ -1,8 +1,11 @@
 package org.example.dto.Controller;
 
 import jakarta.validation.Valid;
+import org.example.dto.Exception.ErrorResponse;
 import org.example.dto.Services.UserServiceImpl;
+import org.example.dto.model.APIResponse;
 import org.example.dto.model.User;
+import org.example.dto.model.UserResponse;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +26,13 @@ public class TodoController {
     private static final Logger logger= LoggerFactory.getLogger(TodoController.class);
 
     @PostMapping("/create")
-    public ResponseEntity<User> createUser(@Valid @RequestBody User user){
+    public ResponseEntity<APIResponse> createUser(@Valid @RequestBody User user){
         logger.info("User created");
 
         User user1= userService.saveUser(user);
-         return  new ResponseEntity<>(user1, HttpStatus.CREATED);
+//Suppose i want to send message and Object together in the Response
+        APIResponse user2= new APIResponse("Saved in DB",user1);
+         return  new ResponseEntity<>(user2, HttpStatus.CREATED);
     }
 
     @GetMapping("/{userId}")
@@ -52,9 +57,9 @@ public class TodoController {
 
     }
     @GetMapping
-    ResponseEntity<List<User>> findAllUser(){
+    ResponseEntity<List<UserResponse>> findAllUser(){
 
-        List<User> allUser= userService.getallUser();
+        List<UserResponse> allUser= userService.getallUser();
         return new ResponseEntity<>(allUser,HttpStatus.OK) ;
     }
 
