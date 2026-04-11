@@ -3,9 +3,16 @@ package org.example.dto.Services;
 import org.example.dto.Exception.InvalidCriteria;
 import org.example.dto.Repo.UserRepo;
 import org.example.dto.model.User;
-import org.example.dto.model.UserResponse;
+import org.example.dto.dtos.UserResponseDto;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +24,16 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private UserRepo userRepo;
 
+    @Autowired
+    ModelMapper modelMapper;
+
     @Override
     public User saveUser(User user) {
         User savedUser= userRepo.save(user);
+
+        //Mapper implemented
+        UserResponseDto userResponse = modelMapper.map(user, UserResponseDto.class);
+
         return savedUser;
     }
 
@@ -49,17 +63,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getallUser() {
+    public List<UserResponseDto> getallUser() {
 
-        List<UserResponse> userResponses = new ArrayList<>();
+        // Normal call
+      //  List<User> allUser= userRepo.findAll();
+
+        // DTO Implementation
+        List<UserResponseDto> userResponses = new ArrayList<>();
         List<User> allUser= userRepo.findAll();
 
         for (User user :allUser){
-            UserResponse response = new UserResponse();
+            UserResponseDto response = new UserResponseDto();
             response.setName(user.getName());
             response.setCity(user.getCity());
             response.setAge(user.getAge());
             response.setEmail(user.getEmail());
+            response.setId(user.getId());
 
             userResponses.add(response);
         }
@@ -68,9 +87,39 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Cacheable(value = "Raghu",key = "#id")
     public User getIdBasedOnUser(int id) {
         Optional<User> userOptional= userRepo.findById(id);
+        System.out.println("Fetching from DB....");
         User user= userOptional.orElseThrow(()->new InvalidCriteria("User Not there for this Id"));
         return user;
     }
+
+    @Override
+    public List<User> getAllUserForPagination(int pageNumber, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber,pageSize);
+
+        Page<User> page = userRepo.findAll(pageable);
+
+        List<User> users= page.getContent();
+        return users;
+    }
+
+    @Override
+    public List<User> getAllUserForSorting(int pageNumber, int pageSize, String sortBy, String direction) {
+        Sort sort;
+        if (direction.equalsIgnoreCase("desc")){
+            sort = Sort.by(sortBy).descending();
+        }else if(direction.equalsIgnoreCase("asc")){
+            sort= Sort.by(sortBy).ascending();
+        }else{
+            throw new IllegalArgumentException("Invalid Sorting");
+        }
+        Pageable pageble = PageRequest.of(pageNumber,pageSize,sort);
+        Page<User> page = userRepo.findAll(pageble);
+
+        List<User> user1 = page.getContent();
+        return user1;
+    }
+
 }

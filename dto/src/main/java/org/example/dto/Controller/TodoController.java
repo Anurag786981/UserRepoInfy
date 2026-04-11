@@ -1,11 +1,10 @@
 package org.example.dto.Controller;
 
 import jakarta.validation.Valid;
-import org.example.dto.Exception.ErrorResponse;
 import org.example.dto.Services.UserServiceImpl;
 import org.example.dto.model.APIResponse;
 import org.example.dto.model.User;
-import org.example.dto.model.UserResponse;
+import org.example.dto.dtos.UserResponseDto;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,9 +56,9 @@ public class TodoController {
 
     }
     @GetMapping
-    ResponseEntity<List<UserResponse>> findAllUser(){
+    ResponseEntity<List<UserResponseDto>> findAllUser(){
 
-        List<UserResponse> allUser= userService.getallUser();
+        List<UserResponseDto> allUser= userService.getallUser();
         return new ResponseEntity<>(allUser,HttpStatus.OK) ;
     }
 

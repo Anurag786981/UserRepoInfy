@@ -1,9 +1,9 @@
-package org.example.dto.model;
+package org.example.dto.dtos;
 
 import lombok.Data;
 
 @Data
-public class UserResponse {
+public class UserResponseDto {
 
     private String name;
 
@@ -12,4 +12,6 @@ public class UserResponse {
     private int age;
 
     private String email;
+
+    private  int id;
 }

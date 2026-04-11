@@ -4,6 +4,7 @@ package org.example.dto.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import org.example.dto.Annotation.MyAnnotation;
 
 @Data
 @Entity
@@ -32,6 +33,9 @@ public class User {
     @Email(message= "please enter a valid email")
     @NotBlank(message = "Email is required")
     private String email;
+
+    @MyAnnotation(message="invalid UserType")
+    private String userType;
 
 
 }
